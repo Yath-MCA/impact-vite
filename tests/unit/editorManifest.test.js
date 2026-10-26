@@ -7,6 +7,7 @@ import {
   EDITOR_VENDOR_CSS_PATHS,
   EDITOR_PAGE_CSS_PATHS,
   EDITOR_COMMON_CSS_PATHS,
+  EDITOR_DIALOG_CSS_PATHS,
 } from '../../src/pages/editor/manifest.js';
 
 describe('editor manifest', () => {
@@ -78,7 +79,7 @@ describe('editor manifest', () => {
     );
   });
 
-  it('orders CSS as vendor then page then common', () => {
+  it('orders CSS as vendor then page, common, and generated dialogs', () => {
     expect(EDITOR_PAGE_CSS_PATHS).toEqual([
       '_CSS_UI/main.css',
       '_CSS_UI/editorLayout.css',
@@ -87,6 +88,7 @@ describe('editor manifest', () => {
       'common/styles/media_query.css',
       'common/styles/preloader.css',
     ]);
+    expect(EDITOR_DIALOG_CSS_PATHS).toEqual(['dialog_module.css']);
     expect(EDITOR_CSS_PATHS).toEqual([
       ...EDITOR_VENDOR_CSS_PATHS,
       ...EDITOR_PAGE_CSS_PATHS,

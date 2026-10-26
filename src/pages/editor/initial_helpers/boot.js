@@ -12,6 +12,7 @@ import {
   EDITOR_VENDOR_CSS_PATHS,
   EDITOR_PAGE_CSS_PATHS,
   EDITOR_COMMON_CSS_PATHS,
+  EDITOR_DIALOG_CSS_PATHS,
   EDITOR_MODULE_PACK_SCRIPTS,
 } from '../manifest.js';
 import {
@@ -109,15 +110,35 @@ async function loadVendorsFromPack() {
 }
 
 async function loadPageCssFromPack(version) {
-  for (const p of [...EDITOR_PAGE_CSS_PATHS, ...EDITOR_COMMON_CSS_PATHS]) {
-    await loadStylesheetOnce(`/assets/${version}/css/${basename(p)}`);
+  for (const p of [
+    ...EDITOR_PAGE_CSS_PATHS,
+    ...EDITOR_COMMON_CSS_PATHS,
+    ...EDITOR_DIALOG_CSS_PATHS,
+  ]) {
+    const href = `/assets/${version}/css/${basename(p)}`;
+    if (EDITOR_DIALOG_CSS_PATHS.includes(p) && !(await canLoad(href))) {
+      throw new Error(
+        `Missing generated dialog CSS ${href} — run npm run pack:editor`
+      );
+    }
+    await loadStylesheetOnce(href);
   }
 }
 
 async function loadPageCssDev() {
-  for (const p of [...EDITOR_PAGE_CSS_PATHS, ...EDITOR_COMMON_CSS_PATHS]) {
-    const href = PAGE_CSS_URL_BY_PATH[p];
+  for (const p of [
+    ...EDITOR_PAGE_CSS_PATHS,
+    ...EDITOR_COMMON_CSS_PATHS,
+    ...EDITOR_DIALOG_CSS_PATHS,
+  ]) {
+    const href =
+      PAGE_CSS_URL_BY_PATH[p] || `/assets/${editorVersion()}/css/${basename(p)}`;
     if (!href) throw new Error(`Missing CSS url for ${p}`);
+    if (EDITOR_DIALOG_CSS_PATHS.includes(p) && !(await canLoad(href))) {
+      throw new Error(
+        `Missing generated dialog CSS ${href} — run npm run pack:editor`
+      );
+    }
     await loadStylesheetOnce(href);
   }
 }

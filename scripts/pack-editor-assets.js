@@ -259,6 +259,42 @@ async function minifyCssText(cssText, label) {
   return result.code;
 }
 
+/** Build one legacy-compatible global stylesheet for all editor dialogs. */
+export async function packDialogModuleCss(outFile) {
+  const dialogRoot = path.join(editorRoot, '_CSS_UI', 'dialogs');
+  const sources = walkFiles(dialogRoot)
+    .filter((abs) => ['.css', '.scss'].includes(path.extname(abs).toLowerCase()))
+    .sort((a, b) =>
+      toPosix(path.relative(dialogRoot, a)).localeCompare(
+        toPosix(path.relative(dialogRoot, b))
+      )
+    );
+
+  if (!sources.length) {
+    console.error(`[pack-editor-assets] no dialog CSS/SCSS sources under ${dialogRoot}`);
+    process.exit(1);
+  }
+
+  const css = sources
+    .map((source) => {
+      const sourceCss =
+        path.extname(source).toLowerCase() === '.scss'
+          ? sass.compile(source, { style: 'expanded' }).css
+          : fs.readFileSync(source, 'utf8');
+      return `/* ${toPosix(path.relative(dialogRoot, source))} */\n${sourceCss}`;
+    })
+    .join('\n');
+
+  fs.writeFileSync(
+    outFile,
+    await minifyCssText(rewriteCssAssetUrls(css), dialogRoot),
+    'utf8'
+  );
+  console.log(
+    `[pack-editor-assets] wrote ${path.relative(root, outFile)} (dialog sources=${sources.length})`
+  );
+}
+
 /** Build CKEditor iframe CSS at Vite's unversioned public asset paths. */
 async function packCkeditorContentCss() {
   const sourceRoot = path.join(editorRoot, '_CSS_CKE');
@@ -378,6 +414,7 @@ async function main() {
     E6_COMMON_PATHS,
     E6_MAIN_PATHS,
     EDITOR_CSS_PATHS,
+    EDITOR_DIALOG_CSS_PATHS = [],
     EDITOR_VENDOR_JS_PATHS = [],
     EDITOR_VENDOR_CSS_PATHS = [],
     MODULE_MAIN_PATHS = [],
@@ -405,6 +442,10 @@ async function main() {
     fs.rmSync(modulesDir, { recursive: true, force: true });
   }
   fs.mkdirSync(modulesDir, { recursive: true });
+
+  for (const name of EDITOR_DIALOG_CSS_PATHS) {
+    await packDialogModuleCss(path.join(cssDir, path.basename(name)));
+  }
 
   function assertNoGulpPlaceholders(text, outFile) {
     if (/\$\{\{/.test(text)) {
