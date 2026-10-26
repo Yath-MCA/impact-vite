@@ -19,6 +19,7 @@ const registerAndMonitorModules = async (registry, additionalModules = []) => {
             name: 'LinkSessionService',
             path: './link_session/index.js',
             type: 'onthefly',
+            moduleClass: window.EditorLinkSessionService,
             templatePath: '',
             dependencies: [],
             trackView: false
@@ -26,7 +27,8 @@ const registerAndMonitorModules = async (registry, additionalModules = []) => {
         {
             name: 'LinkSessionRequestModule',
             path: './link_session_request/index.js',
-            type: 'onthefly',
+            type: 'ondemand',
+            moduleClass: window.EditorLinkSessionRequestModule,
             templatePath: './link_session_request/template.html',
             dependencies: ['LinkSessionService'],
             trackView: false
@@ -108,7 +110,6 @@ const registerAndMonitorModules = async (registry, additionalModules = []) => {
     try {
 
         // Check if "editor6TrackView" exists in the URL path
-        const isEditor6TrackView = IS_TRACK_VIEW || location.pathname.includes("editor6TrackView");
         // Register all modules
         // If this is the first initialization, register base modules
         if (!registry._baseModulesRegistered) {
@@ -176,6 +177,7 @@ async function initializeModuleRegistry() {
         return moduleRegistry;
     } catch (error) {
         console.error("Error initializing ModuleRegistry:", error);
+        throw error;
     }
 }
 // Usage examples and helper functions
@@ -204,13 +206,15 @@ if (typeof window !== 'undefined') {
     window.initializeDialogStateManager = initializeDialogStateManager;
 }
 
-document.addEventListener('DOMContentLoaded', async function(event) {
+function ensureEditorModuleRegistry() {
+    if (window.editorModuleRegistryPromise) return window.editorModuleRegistryPromise;
+    window.editorModuleRegistryPromise = (async function() {
 
     debug.log("===========main===========");
 
 
     // Step 1: Initialize the module registry
-    window.moduleRegistry = await initializeModuleRegistry();
+    window.moduleRegistry = window.moduleRegistry || await initializeModuleRegistry();
 
     // Step 2: Register and monitor modules
     await registerAndMonitorModules(window.moduleRegistry);
@@ -219,7 +223,7 @@ document.addEventListener('DOMContentLoaded', async function(event) {
     const {
         manager,
         stopMonitoring
-    } = initializeDialogStateManager();
+    } = window.dialogStateManager ? { manager: window.dialogStateManager } : initializeDialogStateManager();
     // const MultiRefModule = new BaseModule("MultiRefModule", "ref_form");
 
     // Step 4: Use the manager to check dialog states
@@ -279,4 +283,12 @@ document.addEventListener('DOMContentLoaded', async function(event) {
     }
 
 
-});
+    return window.moduleRegistry;
+    })().catch(function(error) {
+        console.error('[editor] module registry initialization failed:', error);
+        throw error;
+    });
+    return window.editorModuleRegistryPromise;
+}
+
+window.ensureEditorModuleRegistry = ensureEditorModuleRegistry;

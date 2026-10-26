@@ -318,9 +318,10 @@ const MAIL_DETAIL = {
     }
 };
 // ! https://stackoverflow.com/questions/13815640/a-proper-wrapper-for-console-log-with-correct-line-number
-var myuserUniqueId = "",
-    IS_TEST_ENV = ((IS_LOCAL_HOST) ? true : false),
-    iVersion = (typeof window !== 'undefined' && window.VERSION) ? window.VERSION : '';
+
+windowIS_TEST_ENV = ((IS_LOCAL_HOST) ? true : false);
+var myuserUniqueId = "";
+var iVersion = (typeof window !== 'undefined' && window.VERSION) ? window.VERSION : '';
 
 if (IS_TEST_ENV || IS_UAT_DOMAIN || IS_LOCAL_HOST) {
     window.debug = {

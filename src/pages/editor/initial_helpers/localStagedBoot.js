@@ -14,10 +14,10 @@ const DEFAULT_GATES = {
   waitUiReady: true,
   loadInitialHelpers: true,
   setContent: true,
-  loadComponentsEsm: true,
-  loadModulePacks: true,
-  loadModulesEsm: true,
-  loadContextEsm: true,
+  loadComponentsEsm: false,
+  loadModulePacks: false,
+  loadModulesEsm: false,
+  loadContextEsm: false,
 };
 
 function parseBool(raw, fallback) {

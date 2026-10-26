@@ -358,7 +358,7 @@ const ContextHelpers = {
         const ext = (name.match(/\.[^.]+$/) || [''])[0].toLowerCase();
         const version = (typeof iVersion !== 'undefined' && iVersion) ? iVersion : 'v1';
         const root = (typeof _ROOT !== 'undefined' && _ROOT) ? _ROOT : '';
-        const url = `${root}assets/${version}/modules/${folder}/${name}`;
+        const url = `${root}/assets/${version}/modules/${folder}/${name}`;
 
         if (ext === '.json') {
             if (typeof $ !== 'undefined' && typeof $.getJSON === 'function') {

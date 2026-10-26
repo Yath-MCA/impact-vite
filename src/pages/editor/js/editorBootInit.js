@@ -167,10 +167,7 @@
 
                 var registry = ctx.registry || global.moduleRegistry;
                 if (!registry || typeof registry.getModule !== 'function') {
-                    return {
-                        ok: true,
-                        skippedLinkSession: true
-                    };
+                    throw new Error('Editor module registry is unavailable');
                 }
 
                 if (typeof InitialLoadDialog !== 'undefined' && InitialLoadDialog.loadLinkSessionEditorModules) {

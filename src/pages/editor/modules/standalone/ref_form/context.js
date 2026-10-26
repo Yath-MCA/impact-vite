@@ -262,7 +262,7 @@ const REF_FORM_MODULE_CONFIG = {
 
 ContextHelpers.whenDomReady( () => {
 
-    if (IS_LOCAL_HOST) debugger;
+    // if (IS_LOCAL_HOST) debugger;
 
     ContextHelpers.registerOnReady(REF_FORM_MODULE_ID, REF_FORM_MODULE_CONFIG, {
         excludeCms18: true

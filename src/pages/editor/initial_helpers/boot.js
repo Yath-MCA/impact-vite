@@ -237,6 +237,37 @@ async function loadClassicModulePackScripts(version) {
   }
 }
 
+let sessionBootstrapPromise;
+async function ensureEditorSession(version) {
+  if (!sessionBootstrapPromise) {
+    sessionBootstrapPromise = (async () => {
+      await ensureComponentsEsm();
+      const [{ default: service }, { default: request }] = await Promise.all([
+        import('@editor/modules/shared/link_session/index.js'),
+        import('@editor/modules/shared/link_session_request/index.js'),
+      ]);
+      window.EditorLinkSessionService = service;
+      window.EditorLinkSessionRequestModule = request;
+      await loadClassicModulePackScripts(version);
+      if (typeof window.ensureEditorModuleRegistry !== 'function') {
+        throw new Error('Editor module registry bootstrap is unavailable');
+      }
+      const registry = await window.ensureEditorModuleRegistry();
+      const instance = await registry.getModule('LinkSessionService');
+      if (!instance || typeof instance.guardEditorSession !== 'function') {
+        throw new Error('Editor session service failed to initialize');
+      }
+      return instance;
+    })();
+  }
+  return sessionBootstrapPromise;
+}
+
+async function installSessionAfterSlice(version) {
+  const instance = await ensureEditorSession(version);
+  window.LinkSessionCore.installSessionGlobals(instance);
+}
+
 /**
  * Full module stack: components → classic module_main → runtime → context → QCS.
  */
@@ -273,8 +304,10 @@ function buildStagedApi(version, usePack) {
       else await loadPageCssDev();
     },
     async loadSliceA() {
+      await ensureEditorSession(version);
       if (usePack) await loadSliceAFromPack(version);
       else await loadSliceAFromUrlInject();
+      await installSessionAfterSlice(version);
     },
     async loadInitialHelpers() {
       // Slice A already includes initial_helpers + ErrorMail; nothing extra.
@@ -301,7 +334,9 @@ function buildStagedApi(version, usePack) {
 async function bootFromUrlInject() {
   await loadVendorsFromPack();
   await loadPageCssDev();
+  await ensureEditorSession(editorVersion());
   await loadSliceAFromUrlInject();
+  await installSessionAfterSlice(editorVersion());
   await loadModulePacks(editorVersion());
 }
 
@@ -323,7 +358,9 @@ export async function bootEditor() {
   if (usePack) {
     await loadVendorsFromPack();
     await loadPageCssFromPack(version);
+    await ensureEditorSession(version);
     await loadSliceAFromPack(version);
+    await installSessionAfterSlice(version);
     await loadModulePacks(version);
     return;
   }

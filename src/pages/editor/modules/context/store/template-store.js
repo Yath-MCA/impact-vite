@@ -50,6 +50,73 @@ const ModuleTemplateStore = {
             .replace(/^\.\//, '');
     },
 
+    _isViteDevelopment() {
+        return typeof import.meta !== 'undefined' &&
+            import.meta.env &&
+            import.meta.env.DEV === true;
+    },
+
+    _bundleRoot() {
+        return (typeof DOMAIN_ROOT !== 'undefined' ? DOMAIN_ROOT : '') +
+            (typeof IS_LOCAL_HOST !== 'undefined' && IS_LOCAL_HOST ? '/dist' : '');
+    },
+
+    _bundleVersion() {
+        return typeof iVersion !== 'undefined' ? iVersion : 'v5.00.25';
+    },
+
+    async _importTemplateMap(url) {
+        // Keep Vite from rewriting a versioned public asset URL.
+        return new Function('url', 'return import(url)')(url);
+    },
+
+    _cacheTemplateMap(templates) {
+        if (!templates || typeof templates !== 'object' || Array.isArray(templates)) {
+            return 0;
+        }
+        let count = 0;
+        Object.entries(templates).forEach(([path, html]) => {
+            const normalizedPath = this._normalizePath(path);
+            if (!normalizedPath || typeof html !== 'string') return;
+            this._templateCache.set(normalizedPath, html);
+            count += 1;
+        });
+        return count;
+    },
+
+    async _loadImportedBundle(root, version) {
+        const moduleUrl = `${root}/assets/${version}/modules/templates.js`;
+        const module = await this._importTemplateMap(moduleUrl);
+        const count = this._cacheTemplateMap(module.default || module.templates);
+        if (count === 0) {
+            throw new Error(`Template module exported no templates: ${moduleUrl}`);
+        }
+        console.log(`✅ Template module imported: ${count} templates`);
+        return true;
+    },
+
+    async _loadHtmlBundle(root, version) {
+        const timestamp = new Date().getTime();
+        const bundleUrl = `${root}/assets/${version}/modules/templates.html?_=${timestamp}`;
+        const response = await fetch(bundleUrl);
+        if (!response.ok) {
+            throw new Error(`Template HTML bundle unavailable (${response.status})`);
+        }
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(await response.text(), 'text/html');
+        const templates = doc.querySelectorAll('template[data-template-path]');
+        templates.forEach(template => {
+            const path = template.getAttribute('data-template-path');
+            const normalizedPath = this._normalizePath(path);
+            if (normalizedPath) this._templateCache.set(normalizedPath, template.innerHTML);
+        });
+        if (templates.length === 0) {
+            throw new Error(`Template HTML bundle contains no templates: ${bundleUrl}`);
+        }
+        console.info(`Template module unavailable; loaded HTML fallback: ${templates.length} templates`);
+        return true;
+    },
+
     /**
      * Load the template bundle once
      */
@@ -59,31 +126,28 @@ const ModuleTemplateStore = {
 
         this._bundleLoading = (async () => {
             try {
-                const timestamp = new Date().getTime();
-                const ROOT = (typeof DOMAIN_ROOT !== 'undefined' ? DOMAIN_ROOT : '') +
-                    (typeof IS_LOCAL_HOST !== 'undefined' && IS_LOCAL_HOST ? "dist/" : "");
-                const version = typeof iVersion !== 'undefined' ? iVersion : 'v5.00.25';
-                const bundleUrl = `${ROOT}assets/${version}/modules/templates.html?_=${timestamp}`;
-
-                const response = await fetch(bundleUrl);
-                if (!response.ok) {
-                    console.warn(`Template bundle not available (${response.status}), will use fallback fetches`);
-                    return false;
+                const root = this._bundleRoot();
+                const version = this._bundleVersion();
+                let importError = null;
+                if (!this._isViteDevelopment()) {
+                    try {
+                        await this._loadImportedBundle(root, version);
+                        this._bundleLoaded = true;
+                        return true;
+                    } catch (error) {
+                        importError = error;
+                    }
                 }
-
-                const bundleHTML = await response.text();
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(bundleHTML, 'text/html');
-
-                // Parse all template elements into cache
-                const templates = doc.querySelectorAll('template[data-template-path]');
-                templates.forEach(template => {
-                    const path = template.getAttribute('data-template-path');
-                    const normalizedPath = this._normalizePath(path);
-                    this._templateCache.set(normalizedPath, template.innerHTML);
-                });
-
-                console.log(`✅ Template bundle loaded: ${templates.length} templates`);
+                try {
+                    await this._loadHtmlBundle(root, version);
+                } catch (htmlError) {
+                    if (importError) {
+                        throw new Error(
+                            `Template module import failed (${importError.message}); HTML fallback failed (${htmlError.message})`
+                        );
+                    }
+                    throw htmlError;
+                }
                 this._bundleLoaded = true;
                 return true;
 

@@ -501,9 +501,10 @@
             }
 
             if (Boot && typeof Boot.runTier1 === 'function') {
-                await Boot.runTier1({
+                var tier1 = await Boot.runTier1({
                     registry: global.moduleRegistry
                 });
+                if (!tier1 || !tier1.ok) throw new Error('Editor session initialization failed: ' + (tier1 && tier1.error || 'unknown error'));
                 this.setPhase(PHASE.TIER1_DONE);
             }
 
@@ -523,6 +524,7 @@
             try {
                 await this.finishReady();
             } catch (e2) {}
+            this.setStatusText('Editor session initialization failed: ' + (err && err.message || 'unknown error'));
         }
     };
 
@@ -584,6 +586,7 @@
         try {
             var page = this.pageData();
             var isTrackView = (typeof global.IS_TRACK_VIEW !== 'undefined' && global.IS_TRACK_VIEW) || page.is_track_view;
+
             if (isTrackView) {
                 return {
                     ok: true,

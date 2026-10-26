@@ -239,7 +239,7 @@ window.IsItemAllowed = (el, options = {}) => {
             if (check_co_role && el.hasAttribute(co_role_key)) {
                 tempKey = co_role_key;
             }
-            return IS_TEST_ENV ? true : RETURN[el.getAttribute(tempKey)] && !DISABLE_DOMAIN;
+            return  RETURN[el.getAttribute(tempKey)] && !DISABLE_DOMAIN;
         }
     } catch (err) {
         console.warn(err.message);
@@ -304,7 +304,7 @@ window.IsContextMenu = (id, options = {}) => {
         if (result) return result;
 
         // Default: admin/test handling
-        return IS_TEST_ENV ? true : false;
+        return false;
 
     } catch (err) {
         console.warn(err.message);
@@ -4064,7 +4064,16 @@ class SaveModule {
             } catch (docIdError) {
                 docIdResolved = String(typeof DOC_ID !== 'undefined' ? DOC_ID : '').trim();
             }
-            const instance = typeof LinkSessionCore.getInstance === 'function' ? LinkSessionCore.getInstance() : null;
+            // Shell autosave can start before tier-1 finishes loading the session service.
+            // Never bypass the session guard while that service is unavailable.
+            const sessionService = window.LinkSessionService || window.LinkSessionModule;
+            const instance = sessionService && typeof sessionService.getInstance === 'function' ?
+                sessionService.getInstance() : null;
+            if (!instance || typeof instance.guardEditorSession !== 'function') {
+                return this.handleSessionValidationTransientFailure(
+                    options, new Error('Editor session service is not ready'), 'session_service_unavailable'
+                );
+            }
             const verify = await instance.guardEditorSession();
 
             const sessionRecord = verify.row || (verify.rows && verify.rows[0]) || null;
@@ -4659,7 +4668,7 @@ class SaveModule {
                 if (this.state.scheduler == null || typeof this.state.scheduler != 'number') {
                     return;
                 }
-                if ((SHARED_KEY && SHARED_KEY.apikey) || IS_TEST_ENV) {
+                if ((SHARED_KEY && SHARED_KEY.apikey)) {
                     this.save({
                         autoSave: true
                     });

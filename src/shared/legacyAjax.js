@@ -46,7 +46,7 @@ export function applyAjaxSetup(g = typeof window !== 'undefined' ? window : glob
       }
     },
     success: function (_jqXHR, textStatus) {
-      console.log(textStatus);
+      //console.log(textStatus);
     },
     error: function (jqXHR, textStatus) {
       console.log(textStatus);
