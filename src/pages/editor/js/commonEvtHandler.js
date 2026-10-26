@@ -4846,7 +4846,9 @@ document.addEventListener('DOMContentLoaded', function(event) {
             $('.cke_button.cke_button__find').attr('title', 'Find and Replace');
 
             // ? Initially Save icon should be disabled - AN_02_DEC_22
-            GlobalEditor.getCommand('saveimpact').setState(0);
+            if (window.EditorCommandGateway) {
+                window.EditorCommandGateway.setState(GlobalEditor, 'saveimpact', 0);
+            }
             const IMS = IMPACT_SELECTION;
             setupEditorScrollSpySync(ev.editor);
 

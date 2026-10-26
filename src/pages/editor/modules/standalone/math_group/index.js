@@ -427,7 +427,9 @@ MathWorkFlow.prototype.show = function (editor, params) {
             if (this.IS_Valid_TEX(latex)) {
                 // ...existing code...
             }
-            GlobalEditor.getCommand("ckeditor_wiris_openFormulaEditor").exec();
+            if (window.EditorCommandGateway) {
+                window.EditorCommandGateway.run(GlobalEditor, "ckeditor_wiris_openFormulaEditor");
+            }
             // Add minimal test hooks to dialog buttons
             setTimeout(function () {
                 var overlay = document.getElementById('math-dialog-overlay');

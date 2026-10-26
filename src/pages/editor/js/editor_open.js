@@ -2166,15 +2166,9 @@ function ImpactSetDatafn(data, _) {
 
 function editor_initialize_events(data) {
     try {
-        var pathname = window.location.pathname;
-        var configFileName = "config6.min.js";
-        // Condition: choose config based on editor1.html
-        if (pathname.indexOf("editor1") > -1) {
-            configFileName = "config1.min.js";
-        }
-
-        // Build dynamic config path
-        var _cusConfig = (IS_LOCAL_HOST ? "dist/" : "") + (`ckeditor-${VERSION}/${configFileName}?t=${new Date().getTime()}`);
+        // Vite owns the CKEditor distribution. Do not derive browser asset URLs
+        // from DOMAIN_ROOT: it is a backend/domain setting, not an asset origin.
+        var _cusConfig = '/ckeditor4/config.js?v=' + encodeURIComponent(VERSION || 'dev');
 
         if (!CKEDITOR) {
             setTimeout(() => {
@@ -2194,6 +2188,10 @@ function editor_initialize_events(data) {
                 },
                 instanceReady: function(ev) {
                     console.log('=====> instanceReady--001');
+                    if (window.EditorCommandGateway) {
+                        window.EditorCommandGateway.install(ev.editor);
+                        window.EditorCommandGateway.report(ev.editor);
+                    }
                     ev.editor.dataProcessor.writer.selfClosingEnd = '>';
                     ev.editor.dataProcessor.writer.sortAttributes = 0;
                     if (!IS_TRACK_VIEW) {
@@ -2214,10 +2212,13 @@ function editor_initialize_events(data) {
                     }
                 }
             },
-            customConfig: DOMAIN_ROOT + _cusConfig,
+            customConfig: _cusConfig,
             startupFocus: false
         });
         GlobalEditor = CKEDITOR.instances.maineditor;
+        if (window.EditorCommandGateway) {
+            window.EditorCommandGateway.install(GlobalEditor);
+        }
         SET_DATA = new ImpactSetDatafn();
         if (window.EditorBootInit && typeof window.EditorBootInit.runEditorShellInits === 'function') {
             window.EditorBootInit.runEditorShellInits(data);
