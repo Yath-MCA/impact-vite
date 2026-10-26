@@ -1,5 +1,6 @@
 import { applyLegacyGlobals } from './legacyGlobals.js';
 import { applyCkeditorCommandGateway } from './ckeditorCommandGateway.js';
+import { applyCkeditorContentStyles } from './ckeditorContentStyles.js';
 import {
   loadScriptOnce,
   loadStylesheetOnce,
@@ -344,6 +345,7 @@ async function bootFromUrlInject() {
 export async function bootEditor() {
   applyLegacyGlobals();
   applyCkeditorCommandGateway(window);
+  applyCkeditorContentStyles(window);
 
   const version = editorVersion();
   const commonUrl = `/assets/${version}/js/e6_common.min.js`;

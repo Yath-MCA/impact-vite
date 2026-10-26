@@ -5923,7 +5923,7 @@ class CJKValidator {
 
         try {
             const tempDOM = document.createElement("div");
-            const textRoot = isOriginal ? rootdom.querySelector(DOC_ROOT_SELECTOR) : rootdom;
+            const textRoot = isOriginal ? rootdom.querySelector("#xmlcontentroot") : rootdom;
             if (!textRoot) return countInfo;
 
             $(tempDOM).append(textRoot.outerHTML);

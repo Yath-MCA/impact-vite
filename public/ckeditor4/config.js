@@ -58,6 +58,9 @@ CKEDITOR.editorConfig = function(config) {
     config.entities_processNumerical = 'force';
     config.tabSpaces = 4;
     config.fillEmptyBlocks = false;
+    config.contentsCss = typeof window.resolveCkeditorContentCss === 'function'
+        ? window.resolveCkeditorContentCss()
+        : [];
 
     config.linkJavaScriptLinksAllowed = true;
     config.forcePasteAsPlainText = 'allow-word';

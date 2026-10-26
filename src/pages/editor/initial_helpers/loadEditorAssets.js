@@ -1,5 +1,6 @@
 const loadedScripts = new Set();
 const loadedStyles = new Set();
+let ckeditorClientStyleManifestWarningShown = false;
 
 export function loadScriptOnce(src) {
   if (loadedScripts.has(src) || document.querySelector(`script[data-editor-src="${src}"]`)) {
@@ -40,6 +41,14 @@ export function loadStylesheetOnce(href) {
 }
 
 export async function loadCkeditorOnce() {
+  try {
+    await loadScriptOnce('/assets/css/clients/manifest.js');
+  } catch (err) {
+    if (!ckeditorClientStyleManifestWarningShown) {
+      ckeditorClientStyleManifestWarningShown = true;
+      console.warn('[CKEditor] Client stylesheet manifest unavailable; using shared styles only.', err);
+    }
+  }
   await loadStylesheetOnce('/ckeditor4/skins/moono-lisa/editor.css');
   await loadScriptOnce('/ckeditor4/ckeditor.js');
   if (typeof window.CKEDITOR === 'undefined') {
