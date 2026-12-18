@@ -52,6 +52,8 @@ export const API_ENDPOINTS = {
   GET_DOCS: API_PATH + "getdocs",
   GET_DOCS_AUTH: API_PATH + "getdocsauth",
   GET_ADMINDOCS: API_PATH + "getadmindocs",
+  DASHBOARD_REPORT: API_PATH + "dashboard/report",
+  DASHBOARD_PEAK_HOURS: API_PATH + "dashboard/peak-hours",
   UPDATE_USERS: API_PATH + "updateuser",
   FILE_DOWNLOAD: API_PATH + "filedownload",
   FIND_UPDATE_INSERT: API_PATH + "findupdateorinsert",

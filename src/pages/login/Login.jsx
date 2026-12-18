@@ -4,7 +4,7 @@
  */
 
 import React, { useState, startTransition } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../middleware/providers/AuthProvider';
 import { BRANDING } from '../../config/theme';
 
@@ -13,6 +13,7 @@ const Login = () => {
   const IS_LOCAL_HOST = Boolean(DOMAIN_URL.includes('localhost'));
 
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, loading, error } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -42,8 +43,16 @@ const Login = () => {
 
     const result = await login(formData);
     if (result.success) {
+      const targetPath =
+        location &&
+        location.state &&
+        typeof location.state.from === 'string' &&
+        location.state.from.startsWith('/') &&
+        location.state.from !== '/login'
+          ? location.state.from
+          : '/dashboard';
       startTransition(() => {
-        navigate('/dashboard');
+        navigate(targetPath, { replace: true });
       });
     } else {
       setLocalError(result.error || 'Login failed');

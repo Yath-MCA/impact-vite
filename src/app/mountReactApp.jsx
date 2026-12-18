@@ -19,3 +19,7 @@ export function unmountReactApp() {
     root = null;
   }
 }
+
+export function isReactMounted() {
+  return Boolean(root);
+}

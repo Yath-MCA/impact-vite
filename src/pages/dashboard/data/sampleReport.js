@@ -1,0 +1,67 @@
+/**
+ * Sample JSON response for /dashboard/report (2 quarters, 2 clients, 3 roles).
+ */
+export const sampleReportResponse = {
+  period: 'quarter',
+  from: '2026-07-01T00:00:00.000Z',
+  to: '2027-01-01T00:00:00.000Z',
+  fyStartMonth: 1,
+  labelStyle: 'start',
+  timezone: 'UTC',
+  maxHoursPerSession: 12,
+  generatedAt: '2026-12-18T11:00:00.000Z',
+  totals: {
+    users: 48,
+    sessions: 316,
+    docs: 185,
+    hours: 687.5,
+  },
+  buckets: [
+    {
+      label: '2026-Q3',
+      from: '2026-07-01T00:00:00.000Z',
+      to: '2026-10-01T00:00:00.000Z',
+      users: 28,
+      sessions: 140,
+      docs: 96,
+      hours: 312.5,
+    },
+    {
+      label: '2026-Q4',
+      from: '2026-10-01T00:00:00.000Z',
+      to: '2027-01-01T00:00:00.000Z',
+      users: 34,
+      sessions: 176,
+      docs: 118,
+      hours: 375.0,
+    },
+  ],
+  byClient: [
+    { bucket: '2026-Q3', client: 'OUP', users: 18, sessions: 90, docs: 62, hours: 198.5 },
+    { bucket: '2026-Q3', client: 'LWW', users: 12, sessions: 50, docs: 38, hours: 114.0 },
+    { bucket: '2026-Q4', client: 'OUP', users: 22, sessions: 112, docs: 74, hours: 240.0 },
+    { bucket: '2026-Q4', client: 'LWW', users: 15, sessions: 64, docs: 49, hours: 135.0 },
+  ],
+  byRole: [
+    { bucket: '2026-Q3', rolename: 'Author', users: 15, sessions: 68, docs: 54, hours: 142.5 },
+    { bucket: '2026-Q3', rolename: 'Editor', users: 9, sessions: 44, docs: 32, hours: 105.0 },
+    { bucket: '2026-Q3', rolename: 'Collator', users: 6, sessions: 28, docs: 24, hours: 65.0 },
+    { bucket: '2026-Q4', rolename: 'Author', users: 18, sessions: 86, docs: 68, hours: 175.0 },
+    { bucket: '2026-Q4', rolename: 'Editor', users: 11, sessions: 54, docs: 41, hours: 124.0 },
+    { bucket: '2026-Q4', rolename: 'Collator', users: 8, sessions: 36, docs: 30, hours: 76.0 },
+  ],
+  byClientRole: [
+    { bucket: '2026-Q3', client: 'OUP', rolename: 'Author', users: 10, sessions: 44, docs: 35, hours: 92.5 },
+    { bucket: '2026-Q3', client: 'OUP', rolename: 'Editor', users: 6, sessions: 28, docs: 20, hours: 66.0 },
+    { bucket: '2026-Q3', client: 'OUP', rolename: 'Collator', users: 4, sessions: 18, docs: 15, hours: 40.0 },
+    { bucket: '2026-Q3', client: 'LWW', rolename: 'Author', users: 5, sessions: 24, docs: 19, hours: 50.0 },
+    { bucket: '2026-Q3', client: 'LWW', rolename: 'Editor', users: 4, sessions: 16, docs: 12, hours: 39.0 },
+    { bucket: '2026-Q3', client: 'LWW', rolename: 'Collator', users: 3, sessions: 10, docs: 9, hours: 25.0 },
+    { bucket: '2026-Q4', client: 'OUP', rolename: 'Author', users: 12, sessions: 56, docs: 42, hours: 115.0 },
+    { bucket: '2026-Q4', client: 'OUP', rolename: 'Editor', users: 7, sessions: 34, docs: 25, hours: 77.0 },
+    { bucket: '2026-Q4', client: 'OUP', rolename: 'Collator', users: 5, sessions: 22, docs: 18, hours: 48.0 },
+    { bucket: '2026-Q4', client: 'LWW', rolename: 'Author', users: 6, sessions: 30, docs: 26, hours: 60.0 },
+    { bucket: '2026-Q4', client: 'LWW', rolename: 'Editor', users: 4, sessions: 20, docs: 16, hours: 47.0 },
+    { bucket: '2026-Q4', client: 'LWW', rolename: 'Collator', users: 3, sessions: 14, docs: 12, hours: 28.0 },
+  ],
+};

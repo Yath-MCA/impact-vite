@@ -1,14 +1,24 @@
+import { FiLogOut, FiUser } from 'react-icons/fi';
 import { useAuth } from '../../../middleware/providers/AuthProvider';
 
-/** Lightweight header for Phase 3 shell (no docs fetch / AG Grid). */
+/** Static top-right user + logout controls inside .dashboard-header. */
 export default function DashboardShellHeader() {
   const { user, logout } = useAuth();
+  const displayName = user && user.username ? user.username : 'User';
 
   return (
-    <div className="dashboard-shell-header" style={{ display: 'flex', justifyContent: 'space-between', padding: '0.75rem 1rem', borderBottom: '1px solid #e5e7eb' }}>
-      <span>{user?.username || 'User'}</span>
-      <button type="button" onClick={() => logout()}>
-        Log out
+    <div className="dashboard-shell-header">
+      <span className="dashboard-user-pill" title={displayName}>
+        <FiUser aria-hidden="true" />
+        <span>{displayName}</span>
+      </span>
+      <button
+        type="button"
+        className="dashboard-logout-btn"
+        onClick={() => logout()}
+      >
+        <FiLogOut aria-hidden="true" />
+        <span>Log out</span>
       </button>
     </div>
   );

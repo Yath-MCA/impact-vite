@@ -18,7 +18,8 @@ import {
   FiUpload,
   FiCpu,
   FiAlertTriangle,
-  FiGitPullRequest
+  FiGitPullRequest,
+  FiClock
 } from 'react-icons/fi';
 
 export const dashboardMenuConfig = {
@@ -30,6 +31,27 @@ export const dashboardMenuConfig = {
       onClick: () => { window.location.href = '/dashboard/admin'; },
       icon: FiHome,
       permissions: ['read']
+    },
+    {
+      id: 'live-activity',
+      label: 'Live Activity',
+      path: '/dashboard/live',
+      icon: FiActivity,
+      permissions: ['read']
+    },
+    {
+      id: 'activity-reports',
+      label: 'Activity Reports',
+      path: '/dashboard/reports',
+      icon: FiBarChart2,
+      permissions: ['view_reports']
+    },
+    {
+      id: 'peak-hours',
+      label: 'Peak Hours',
+      path: '/dashboard/peak-hours',
+      icon: FiClock,
+      permissions: ['view_reports']
     },
     {
       id: 'documents',
@@ -188,6 +210,27 @@ export const dashboardMenuConfig = {
       icon: FiHome,
       permissions: ['read']
     },
+    {
+      id: 'live-activity',
+      label: 'Live Activity',
+      path: '/dashboard/live',
+      icon: FiActivity,
+      permissions: ['read']
+    },
+    {
+      id: 'activity-reports',
+      label: 'Activity Reports',
+      path: '/dashboard/reports',
+      icon: FiBarChart2,
+      permissions: ['view_reports']
+    },
+    {
+      id: 'peak-hours',
+      label: 'Peak Hours',
+      path: '/dashboard/peak-hours',
+      icon: FiClock,
+      permissions: ['view_reports']
+    },
     
     {
       id: 'editor',
@@ -269,6 +312,27 @@ export const dashboardMenuConfig = {
       onClick: () => { window.location.href = '/doc-dashboard'; },
       icon: FiHome,
       permissions: ['read']
+    },
+    {
+      id: 'live-activity',
+      label: 'Live Activity',
+      path: '/dashboard/live',
+      icon: FiActivity,
+      permissions: ['read']
+    },
+    {
+      id: 'activity-reports',
+      label: 'Activity Reports',
+      path: '/dashboard/reports',
+      icon: FiBarChart2,
+      permissions: ['view_reports']
+    },
+    {
+      id: 'peak-hours',
+      label: 'Peak Hours',
+      path: '/dashboard/peak-hours',
+      icon: FiClock,
+      permissions: ['view_reports']
     },
     {
       id: 'my-documents',

@@ -22,6 +22,10 @@ const useSidebarNavigation = (dashboardType, sidebarOpen, setSidebarOpen) => {
   };
 
   const handleNavigation = (path) => {
+    if (path === '/editor') {
+      window.location.hash = '#/editor';
+      return;
+    }
     startTransition(() => {
       navigate(path);
     });

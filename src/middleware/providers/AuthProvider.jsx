@@ -14,19 +14,23 @@ function readStoredSessionUser() {
   if (storedUser) {
     try {
       const parsed = JSON.parse(storedUser);
-      if (parsed && typeof parsed === 'object' && parsed.userId) {
-        return parsed;
+      if (parsed && typeof parsed === 'object' && (parsed.userId || parsed._id || parsed.username)) {
+        return {
+          ...parsed,
+          userId: parsed.userId || parsed._id || ''
+        };
       }
     } catch {
       // Invalid JSON is ignored; login keys below still count.
     }
   }
 
-  const userId = localStorage.getItem('xmleditor:login_userid');
-  if (!userId) return null;
+  const userId = localStorage.getItem('xmleditor:login_userid') || '';
+  const username = localStorage.getItem('xmleditor:login_username') || '';
+  if (!userId && !username) return null;
   return {
-    userId,
-    username: localStorage.getItem('xmleditor:login_username') || ''
+    userId: userId,
+    username: username
   };
 }
 
@@ -139,16 +143,17 @@ export const AuthProvider = ({ children }) => {
         // localStorage.setItem('xmleditor:login_user', JSON.stringify(userData));
         // localStorage.setItem('xmleditor:token', userData.token || '');
 
+        const resolvedUserId = userData.userId || userData._id || userData.userid || '';
         localStorage.setItem('xmleditor:login_username', userData.username || '');
-        localStorage.setItem('xmleditor:login_userid', userData.userId || '');
+        localStorage.setItem('xmleditor:login_userid', resolvedUserId);
         localStorage.setItem('xmleditor:user', JSON.stringify({
-          userId: userData.userId || '',
+          userId: resolvedUserId,
           username: userData.username || ''
         }));
 
         // Check admin status
         // Check admin status (include pos === 10 as admin)
-        if (userData.isAdmin || ADMIN_CONFIG.checkIsSuperAdmin(userData.userId) || userData.pos === 10 || (userData?._workflow_role || '').toString().toLowerCase() === 'superadmin') {
+        if (userData.isAdmin || ADMIN_CONFIG.checkIsSuperAdmin(resolvedUserId) || userData.pos === 10 || (userData._workflow_role || '').toString().toLowerCase() === 'superadmin') {
           localStorage.setItem('xmleditor:admin', 'superadmin');
         }
 

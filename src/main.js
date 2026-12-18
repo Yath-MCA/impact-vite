@@ -11,7 +11,7 @@ import 'bootstrap';
 import './styles/app.css';
 
 import { loadPage } from './routing/loadPage.js';
-import { mountReactApp, unmountReactApp } from './app/mountReactApp.jsx';
+import { isReactMounted, mountReactApp, unmountReactApp } from './app/mountReactApp.jsx';
 import { applyDocumentHead } from './shared/documentHead.js';
 import loginConfig from './pages/login/page.config.js';
 import dashboardConfig from './pages/dashboard/page.config.js';
@@ -19,7 +19,17 @@ import landingConfig from './pages/landing/page.config.js';
 import editorConfig from './pages/editor/page.config.js';
 
 const PAGE_IDS = ['home', 'login', 'editor', 'dashboard', 'landing'];
-const REACT_HASH_IDS = new Set(['login', 'dashboard', 'validateurl']);
+const DASHBOARD_HASH_IDS = new Set([
+  'dashboard',
+  'doc-dashboard',
+  'config-manager',
+  'reports',
+  'history',
+  'admin',
+  'debug',
+  'documents',
+]);
+const REACT_HASH_IDS = new Set(['login', 'validateurl', ...DASHBOARD_HASH_IDS]);
 
 function appEl() {
   return document.getElementById('app');
@@ -27,7 +37,7 @@ function appEl() {
 
 function reactDocumentConfig(id) {
   if (id === 'login') return loginConfig;
-  if (id === 'dashboard') return dashboardConfig;
+  if (DASHBOARD_HASH_IDS.has(id)) return dashboardConfig;
   if (id === 'validateurl') return landingConfig;
   return loginConfig;
 }
@@ -37,10 +47,13 @@ async function routeFromHash() {
   const id = raw.split('/')[0] || 'home';
 
   if (REACT_HASH_IDS.has(id)) {
-    unmountReactApp();
     const el = appEl();
-    if (el) el.innerHTML = '';
     applyDocumentHead(reactDocumentConfig(id));
+    if (isReactMounted() && el && el.childNodes.length > 0) {
+      return;
+    }
+    unmountReactApp();
+    if (el) el.innerHTML = '';
     mountReactApp(el);
     return;
   }

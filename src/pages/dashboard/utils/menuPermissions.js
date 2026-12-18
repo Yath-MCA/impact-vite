@@ -2,7 +2,8 @@ const ADMIN_PERMISSIONS = new Set([
   'manage_config',
   'manage_users',
   'debug',
-  'view_logs'
+  'view_logs',
+  'view_reports'
 ]);
 
 export const hasMenuPermission = (permissions, { isAuthenticated, isAdmin }) => {
