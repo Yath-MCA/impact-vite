@@ -673,7 +673,8 @@ class BaseStyleStrategy {
  */
 class HeadingStyleStrategy extends BaseStyleStrategy {
     apply(ctx) {
-        const { newNode, curElm, parElm, scope, ck, module, labels } = ctx;
+        const { newNode, parElm, scope, ck, module, labels } = ctx;
+        let curElm = ctx.curElm;
         let count = 0;
 
         // Replace outer with node
